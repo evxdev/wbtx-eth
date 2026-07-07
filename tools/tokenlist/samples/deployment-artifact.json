@@ -1,0 +1,17 @@
+{
+  "chainId": 11155111,
+  "status": "production-candidate",
+  "productionWired": true,
+  "contracts": {
+    "EthereumWBTX": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "EthereumWBTXBridge": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+  },
+  "caps": {
+    "maxSupply": 21000000000000000000000000,
+    "windowMintCapSat": 100000000
+  },
+  "contractsCodehash": {
+    "EthereumWBTX": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "EthereumWBTXBridge": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }
+}

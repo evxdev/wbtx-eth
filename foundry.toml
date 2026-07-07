@@ -1,0 +1,36 @@
+# Standalone Foundry profile for the Ethereum wBTX wrapper package.
+#
+# Invoke from the repo root:
+#
+#   FOUNDRY_CONFIG=foundry.toml forge test --root . --offline
+#
+[profile.default]
+src = "contracts"
+test = "test"
+script = "script"
+out = "out"
+libs = []
+solc_version = "0.8.24"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+via_ir = true
+ffi = false
+threads = 4
+fs_permissions = [{ access = "read-write", path = "./simulator/.out" }]
+remappings = [
+    "@openzeppelin/=third_party/openzeppelin/",
+    "forge-std/=third_party/forge-std/src/",
+]
+
+[fuzz]
+runs = 256
+
+[invariant]
+runs = 256
+depth = 15
+
+[fmt]
+line_length = 120
+tab_width = 4
+bracket_spacing = true

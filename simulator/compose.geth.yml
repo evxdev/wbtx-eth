@@ -1,0 +1,23 @@
+services:
+  geth:
+    image: ethereum/client-go:stable
+    command:
+      - --dev
+      - --dev.period
+      - "1"
+      - --http
+      - --http.addr
+      - 0.0.0.0
+      - --http.port
+      - "8545"
+      - --http.api
+      - eth,net,web3,personal
+      - --http.vhosts
+      - "*"
+      - --http.corsdomain
+      - "*"
+      - --datadir
+      - /tmp/geth-dev
+    ports:
+      - "21645:8545"
+

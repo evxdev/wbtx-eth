@@ -1,0 +1,17 @@
+{
+  "_comment": "Default alert thresholds for tools/monitor/monitor.sh (ETH-WBTX-R8). All amount fields are in the same unit as the stream's totalSupply/reserveAmount/queuedMintWbtx/pendingRedeemWbtx fields (wBTX wei) unless noted otherwise (Sat fields are BTX satoshis). Copy and tune per-deployment; monitor.sh takes the config path as an argument, it does not assume this file.",
+  "reserveDriftBps": 50,
+  "reserveDriftBpsComment": "Alert if totalSupply exceeds the reserve feed by more than this many basis points of the reserve amount (undercollateralization drift).",
+  "queuedMintGrowthThreshold": 500,
+  "queuedMintGrowthThresholdComment": "Alert if queuedMintWbtx grows by more than this amount from the first to the last state sample in the stream.",
+  "pendingRedeemGrowthThreshold": 500,
+  "pendingRedeemGrowthThresholdComment": "Alert if pendingRedeemWbtx grows by more than this amount from the first to the last state sample in the stream.",
+  "windowUtilizationPct": 90,
+  "windowUtilizationPctComment": "Alert if windowMintedSat / windowMintCapSat * 100 reaches or exceeds this percentage in the last state sample.",
+  "maxStalenessSec": 3600,
+  "maxStalenessSecComment": "Alert if the reserve feed's reserveUpdatedAt is older than this many seconds relative to the last sample's ts.",
+  "maxProofCursorLagBlocks": 50,
+  "maxProofCursorLagBlocksComment": "Alert if chainHeight - proofCursorHeight exceeds this many blocks in the last state sample.",
+  "maxRedeemAgeSec": 604800,
+  "maxRedeemAgeSecComment": "Alert on any redeemRequested event not yet closed (redeemFulfilled/redeemRefunded) whose age relative to the last sample's ts exceeds this many seconds."
+}

@@ -1,0 +1,54 @@
+[chains]
+ethereum_chain_id = 31337
+btx_chain_id = 1
+
+[bridge]
+bridge_id = "0x0000000000000007"
+token = "0x1000000000000000000000000000000000000A"
+bridge = "0x1000000000000000000000000000000000000B"
+outpoint_registry = "0x1000000000000000000000000000000000000C"
+evx_verifier = "0x1000000000000000000000000000000000000D"
+light_client = "0x1000000000000000000000000000000000000E"
+reserve_gate = "0x1000000000000000000000000000000000000F"
+proof_mode = "0x4556585f4c435f5631000000000000000000000000000000000000000000"
+
+[settlement]
+enabled = false
+contract = ""
+allowed_counter_assets = ["ETH", "USDC", "USDT", "WBTC"]
+
+[btx]
+rpc_url = "http://127.0.0.1:18443"
+rpc_user = "btxrpc"
+rpc_password = "btxrpcpass"
+vault_address = "bcrt1qtestvaultaddressxxxxxxxxxxxxxxxxxxxxxxx"
+wallet_name = "bridge"
+hrp = "bcrt"
+min_confirmations = 12
+payout_min_confirmations = 12
+
+[ethereum]
+rpc_url = "http://127.0.0.1:21645"
+min_confirmations = 12
+
+[validators]
+validator_set_id = 1
+threshold = 4
+addresses = [
+  "0x2222222222222222222222222222222222222222",
+  "0x3333333333333333333333333333333333333333",
+  "0x4444444444444444444444444444444444444444",
+  "0x5555555555555555555555555555555555555555",
+  "0x6666666666666666666666666666666666666666",
+]
+
+[limits]
+per_mint_cap_sat = 100000000
+daily_mint_cap_sat = 1000000000
+redeem_dust_sat = 10000
+refund_delay_seconds = 86400
+max_checkpoint_age_seconds = 3600
+
+[ops]
+metrics_addr = "127.0.0.1:9100"
+log_format = "json"

@@ -1,0 +1,32 @@
+{
+  "chainId": 11155111,
+  "token": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+  "bridge": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+  "verifiers": {
+    "committee": "0xc3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+    "evxLc": "0xd4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+  },
+  "reserveGate": "0xe5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+  "outpointRegistry": "0xf6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6",
+  "lightClient": "0x0707070707070707070707070707070707070707",
+  "deploymentBlock": 555000,
+  "contractsCodehash": {
+    "EthereumWBTX": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "EthereumWBTXBridge": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "admin": "0xadadadadadadadadadadadadadadadadadadadad",
+  "adminDelay": 172800,
+  "capPolicy": {
+    "maxSupply": 21000000000000000000000000,
+    "windowMintCapSat": 100000000,
+    "windowDuration": 86400,
+    "optimisticThresholdSat": 10000000,
+    "guardianDelay": 3600,
+    "refundTimeout": 604800,
+    "rotationDelay": 172800
+  },
+  "reserveKind": "quorum",
+  "productionWired": true,
+  "doNotIntegrate": false,
+  "tokenListReady": true
+}

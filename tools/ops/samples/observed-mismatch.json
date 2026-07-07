@@ -1,0 +1,10 @@
+{
+  "EthereumWBTX": {
+    "address": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "codehash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "EthereumWBTXBridge": {
+    "address": "0xb2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "codehash": "0x9999999999999999999999999999999999999999999999999999999999999999"
+  }
+}

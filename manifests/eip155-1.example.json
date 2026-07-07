@@ -1,0 +1,10 @@
+{
+  "status": "planning-only",
+  "productionWired": false,
+  "chainId": "eip155-1",
+  "asset": "eWBTX",
+  "unit": "18-decimal eWBTX wei; 1 BTX satoshi = 1e10 eWBTX wei",
+  "addresses": {},
+  "notes": "Example only. No Ethereum mainnet wBTX deployment is declared by this file."
+}
+

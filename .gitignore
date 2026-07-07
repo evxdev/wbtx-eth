@@ -1,0 +1,30 @@
+# Foundry
+out/
+cache/
+broadcast/
+
+# Simulator output
+simulator/.out/
+simulator/logs/
+
+# Go
+/bin/
+*.test
+coverage.out
+
+# JavaScript / package managers
+node_modules/
+dist/
+
+# Local environment
+.env
+.env.*
+!.env.example
+.github-token
+.github-token.*
+.git-askpass
+.git-askpass.*
+
+# OS/editor noise
+.DS_Store
+*.swp

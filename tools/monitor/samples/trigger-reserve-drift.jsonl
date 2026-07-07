@@ -1,0 +1,2 @@
+{"type": "state", "ts": 1000, "totalSupply": 10000, "reserveAmount": 10500, "reserveUpdatedAt": 950, "queuedMintWbtx": 200, "pendingRedeemWbtx": 100, "windowMintedSat": 1000000, "windowMintCapSat": 100000000, "proofCursorHeight": 100000, "chainHeight": 100010}
+{"type": "state", "ts": 2000, "totalSupply": 20000, "reserveAmount": 10000, "reserveUpdatedAt": 1950, "queuedMintWbtx": 210, "pendingRedeemWbtx": 105, "windowMintedSat": 1000000, "windowMintCapSat": 100000000, "proofCursorHeight": 100010, "chainHeight": 100015}

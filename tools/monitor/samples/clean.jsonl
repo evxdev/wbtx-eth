@@ -1,0 +1,5 @@
+{"type": "state", "ts": 1000, "totalSupply": 10000, "reserveAmount": 10500, "reserveUpdatedAt": 900, "queuedMintWbtx": 200, "pendingRedeemWbtx": 100, "windowMintedSat": 1000000, "windowMintCapSat": 100000000, "proofCursorHeight": 100000, "chainHeight": 100010}
+{"type": "event", "ts": 1100, "kind": "mintAttempt", "sourceTxid": "0xaaa000000000000000000000000000000000000000000000000000000000", "vout": 0}
+{"type": "event", "ts": 1200, "kind": "redeemRequested", "redeemId": 1, "requestedAt": 1150, "amountWbtx": 50}
+{"type": "event", "ts": 1400, "kind": "redeemFulfilled", "redeemId": 1}
+{"type": "state", "ts": 2000, "totalSupply": 10100, "reserveAmount": 10550, "reserveUpdatedAt": 1950, "queuedMintWbtx": 220, "pendingRedeemWbtx": 110, "windowMintedSat": 2000000, "windowMintCapSat": 100000000, "proofCursorHeight": 100040, "chainHeight": 100045}

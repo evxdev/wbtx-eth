@@ -1,0 +1,199 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SIM_DIR="$ROOT/simulator"
+ENGINE="${ETHWBTX_ENGINE:-anvil}"
+RPC_URL="${ETHWBTX_RPC_URL:-http://127.0.0.1:21645}"
+OUT_DIR="$SIM_DIR/.out/$ENGINE"
+ADDRS="$OUT_DIR/addresses.json"
+PID_FILE="$OUT_DIR/anvil.pid"
+PRIVATE_KEY="${ETHWBTX_PRIVATE_KEY:-0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80}"
+
+compose_file() {
+  case "$ENGINE" in
+    anvil) printf '%s\n' "$SIM_DIR/compose.anvil.yml" ;;
+    geth) printf '%s\n' "$SIM_DIR/compose.geth.yml" ;;
+    *) echo "unknown ETHWBTX_ENGINE=$ENGINE" >&2; exit 2 ;;
+  esac
+}
+
+compose() {
+  docker compose -p "eth-wbtx-sim-$ENGINE" -f "$(compose_file)" "$@"
+}
+
+use_docker() {
+  [ "${ETHWBTX_DOCKER:-0}" = "1" ] || [ "$ENGINE" = "geth" ]
+}
+
+anvil_up() {
+  command -v anvil >/dev/null 2>&1 || {
+    echo "local anvil not found; install Foundry or set ETHWBTX_DOCKER=1" >&2
+    exit 2
+  }
+  mkdir -p "$OUT_DIR" "$SIM_DIR/logs"
+  if [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
+    wait_rpc
+    return 0
+  fi
+  anvil --host 127.0.0.1 --port 21645 --chain-id 31337 --block-time 1 \
+    >"$SIM_DIR/logs/anvil.log" 2>&1 &
+  echo "$!" > "$PID_FILE"
+  wait_rpc
+}
+
+anvil_down() {
+  if [ -f "$PID_FILE" ]; then
+    pid="$(cat "$PID_FILE")"
+    if kill -0 "$pid" 2>/dev/null; then
+      kill "$pid" || true
+    fi
+    rm -f "$PID_FILE"
+  fi
+}
+
+wait_rpc() {
+  for _ in $(seq 1 60); do
+    if curl -fsS -H 'content-type: application/json' \
+      --data '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' \
+      "$RPC_URL" >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 1
+  done
+  echo "RPC did not become ready: $RPC_URL" >&2
+  return 1
+}
+
+unlocked_sender() {
+  local account balance
+  account="$(cast rpc eth_accounts --rpc-url "$RPC_URL" | jq -r '.[0] // empty')"
+  if [ -z "$account" ]; then
+    echo "no unlocked account exposed by $RPC_URL" >&2
+    exit 2
+  fi
+  balance="$(cast balance "$account" --rpc-url "$RPC_URL")"
+  if [ "$balance" = "0" ]; then
+    echo "unlocked account is not funded: $account" >&2
+    exit 2
+  fi
+  printf '%s\n' "$account"
+}
+
+broadcast_args() {
+  if [ "$ENGINE" = "geth" ] && [ -z "${ETHWBTX_PRIVATE_KEY:-}" ]; then
+    printf '%s\n' "--unlocked"
+    printf '%s\n' "--sender"
+    printf '%s\n' "$(unlocked_sender)"
+  else
+    printf '%s\n' "--private-key"
+    printf '%s\n' "$PRIVATE_KEY"
+  fi
+}
+
+case "${1:-help}" in
+  test)
+    cd "$ROOT"
+    FOUNDRY_CONFIG=foundry.toml forge test --root . --offline
+    ;;
+  up)
+    mkdir -p "$OUT_DIR"
+    if use_docker; then
+      compose up -d
+      wait_rpc
+    else
+      anvil_up
+    fi
+    ;;
+  down)
+    if use_docker; then
+      compose down --remove-orphans
+    else
+      anvil_down
+    fi
+    rm -f "$ADDRS"
+    ;;
+  reset)
+    if use_docker; then
+      compose down -v --remove-orphans || true
+    else
+      anvil_down || true
+    fi
+    rm -rf "$OUT_DIR"
+    ;;
+  ps)
+    if use_docker; then
+      compose ps
+    elif [ -f "$PID_FILE" ] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null; then
+      echo "anvil running pid=$(cat "$PID_FILE") rpc=$RPC_URL"
+    else
+      echo "anvil not running"
+    fi
+    ;;
+  logs)
+    if use_docker; then
+      compose logs -f "${2:-}"
+    else
+      tail -f "$SIM_DIR/logs/anvil.log"
+    fi
+    ;;
+  deploy)
+    mkdir -p "$OUT_DIR"
+    cd "$ROOT"
+    wait_rpc
+    args=()
+    while IFS= read -r arg; do
+      args+=("$arg")
+    done < <(broadcast_args)
+    ETH_WBTX_DEPLOYMENT_OUT="$ADDRS" \
+      FOUNDRY_CONFIG=foundry.toml \
+      forge script --root . script/DeployEthereumWBTX.s.sol \
+      --sig run --rpc-url "$RPC_URL" "${args[@]}" --broadcast
+    ;;
+  funded-sender)
+    wait_rpc
+    unlocked_sender
+    ;;
+  health)
+    "$SIM_DIR/scripts/health.sh"
+    ;;
+  smoke)
+    "$SIM_DIR/scripts/smoke.sh"
+    ;;
+  smoke-production-proof)
+    "$SIM_DIR/scripts/smoke-production.sh"
+    ;;
+  smoke-production-handoff)
+    "$SIM_DIR/scripts/smoke-production-handoff.sh"
+    ;;
+  *)
+    cat <<'USAGE'
+Usage: eth-wbtx-sim <command>
+
+Commands:
+  test                     Run wrapper-local Foundry tests
+  up                       Start simulator RPC
+  deploy                   Deploy wrapper contracts to simulator
+  health                   Check RPC, deployment code, and token/bridge wiring
+  smoke                    Run tests, deploy if needed, then health, then the
+                           COMMITTEE_V1 (pilot/dev) live mint/redeem legs
+  smoke-production-proof   Run the PRODUCTION EVX_LC_V1 lane end to end via the
+                           durable Go proof-producer (deposit -> checkpoint ->
+                           live mint; redeem request -> checkpoint -> live
+                           fulfillment)
+  smoke-production-handoff Run the production-like admin handoff scenario:
+                           contract admin executor, QuorumReserveGate live
+                           mint gate, live refund, and monitor/ops checks
+  funded-sender            Print the funded unlocked sender exposed by the
+                           current RPC (used by geth dev mode)
+  logs                     Follow simulator logs
+  ps                       Show compose services
+  down                     Stop simulator
+  reset                    Stop and delete local output
+
+Environment:
+  ETHWBTX_ENGINE=anvil|geth
+  ETHWBTX_RPC_URL=http://127.0.0.1:21645
+USAGE
+    ;;
+esac

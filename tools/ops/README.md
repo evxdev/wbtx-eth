@@ -1,11 +1,11 @@
-# tools/ops — halt/resume runbook automation (ETH-WBTX-R8)
+# tools/ops — guarded operator utilities
 
-One script per `docs/runbooks/eth-wbtx-*.md` procedure. Every script:
+These scripts automate common emergency and recovery actions for WBTX bridge
+operations. They are intentionally conservative:
 
-1. sources `lib/manifest-guard.sh` and calls `ops_guard_manifest` **before**
-   doing anything else, and
-2. by default runs in **dry run**: it prints the exact `cast send` command
-   it would issue and exits 0 without touching any network.
+1. each script calls `ops_guard_manifest` before doing anything else; and
+2. each script defaults to dry-run mode, printing the exact `cast send` command
+   it would issue without touching a network.
 
 Set `EXECUTE=1` plus `RPC_URL` and `PRIVATE_KEY` to actually send a
 transaction. Scripts that require a specific role (PAUSER_ROLE,
@@ -46,13 +46,31 @@ can hide address swaps between a deploy artifact and the canonical manifest.
 
 ## Scripts
 
-| Script | Runbook | Bridge call |
-|---|---|---|
-| `pause-mint.sh` | `docs/runbooks/eth-wbtx-pause-mint.md` | `setMintPaused(true)` |
-| `pause-redeem-requests.sh` | `docs/runbooks/eth-wbtx-pause-redeem-requests.md` | `setRedeemPaused(true)` |
-| `cancel-queued-mint.sh` | `docs/runbooks/eth-wbtx-cancel-queued-mint.md` | `cancelQueuedMint(...)` |
-| `preserve-fulfill-refund.sh` | `docs/runbooks/eth-wbtx-preserve-fulfill-refund.md` | `fulfillRedeem(...)` or `refundRedeem(...)` |
-| `resume-after-reconciliation.sh` | `docs/runbooks/eth-wbtx-resume-after-reconciliation.md` | `setMintPaused(false)` + `setRedeemPaused(false)`, gated on a reconciliation report |
+| Script | Bridge call |
+|---|---|
+| `pause-mint.sh` | `setMintPaused(true)` |
+| `pause-redeem-requests.sh` | `setRedeemPaused(true)` |
+| `cancel-queued-mint.sh` | `cancelQueuedMint(...)` |
+| `preserve-fulfill-refund.sh` | `fulfillRedeem(...)` or `refundRedeem(...)` |
+| `resume-after-reconciliation.sh` | `setMintPaused(false)` + `setRedeemPaused(false)`, gated on a reconciliation report |
+
+## Usage Pattern
+
+Dry-run first:
+
+```sh
+./pause-mint.sh <manifest.json> <observed-state.json>
+```
+
+Execute only after reviewing the printed command, signer role, manifest, and
+observed codehash state:
+
+```sh
+EXECUTE=1 RPC_URL=<rpc-url> PRIVATE_KEY=<role-key> \
+  ./pause-mint.sh <manifest.json> <observed-state.json>
+```
+
+Do not store role keys in this repository.
 
 ## Testing
 

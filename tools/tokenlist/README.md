@@ -48,8 +48,8 @@ token entry carries an `extensions.integratorNote`:
 > transfers, it only blocks new bridge mints.
 
 Integrators MUST read this note before assuming `pauseIssuance()` is
-equivalent to a full transfer freeze — it is not; see
-`docs/runbooks/eth-wbtx-pause-mint.md` for the actual halt surface.
+equivalent to a full transfer freeze. It is not. Mint pausing blocks new bridge
+issuance; it does not freeze existing ERC-20 transfers.
 
 ## Testing
 

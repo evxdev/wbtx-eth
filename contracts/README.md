@@ -1,20 +1,59 @@
-# Ethereum Solidity Layout
+# Contracts
 
-Initial implementation lives here. It is production-shaped but not yet
-production-ready.
+Solidity contracts for the Ethereum WBTX wrapper live here. The contracts are
+designed so auditors can review the money movement, proof verification, reserve
+gates, and replay protections without relying on private infrastructure.
 
-Planned files:
+## Core Contracts
 
 | File | Purpose |
 | --- | --- |
-| `EthereumWBTX.sol` | Canonical Ethereum ERC-20 token. |
-| `EthereumWBTXBridge.sol` | Ethereum mint/redeem bridge; calls token mint/burn/escrow directly. |
-| `BTXOutpointRegistry.sol` | Shared source-object and payout replay registry. |
-| `interfaces/IEthereumWBTXProofVerifier.sol` | Verifier boundary for source proofs. |
-| `interfaces/IReserveGate.sol` | Reserve health and freshness gate. |
-| `reserve/ManualReserveGate.sol` | Strict manual reserve gate for local/devnet and initial wiring. |
-| `verifiers/EthereumWBTXCommitteeVerifier.sol` | Optional phase-1 M-of-N verifier. |
+| `EthereumWBTX.sol` | 18-decimal ERC-20 WBTX token with bridge-controlled mint/burn and capped supply. |
+| `EthereumWBTXBridge.sol` | Mint/redeem bridge state machine for WBTX. Verifies source proofs, mints WBTX, escrows redeem requests, supports fulfillment/refund, and enforces caps, pausing, and reserve health. |
+| `BTXOutpointRegistry.sol` | Replay registry for source deposits and payout fulfillments. |
+| `WBTXSettlement.sol` | Optional WBTX settlement agreement contract used by settlement tests and integrations. |
 
-Implementation rule: do not copy `packages/contracts-wbtx/src/WBTXBridge.sol`
-unchanged. Its mint path is native-EVX event-only and is not an Ethereum ERC-20
-mint path.
+## Reserve Gates
+
+| File | Purpose |
+| --- | --- |
+| `reserve/ManualReserveGate.sol` | Manual reserve gate for local/devnet/testnet wiring and controlled rehearsals. |
+| `reserve/QuorumReserveGate.sol` | Reporter-quorum reserve gate with staleness, deviation, and operational-buffer controls. |
+
+## Proof Verifiers
+
+| File | Purpose |
+| --- | --- |
+| `verifiers/EthereumWBTXCommitteeVerifier.sol` | M-of-N committee proof verifier for committee-authorized mint and redeem fulfillment paths. |
+| `verifiers/EVXValidatorLightClient.sol` | EVX validator-set light client for signed checkpoint roots. |
+| `verifiers/EthereumWBTXEVXVerifier.sol` | Inclusion-proof verifier that binds EVX checkpoint leaves to bridge mint/redeem parameters. |
+
+## Interfaces
+
+| File | Purpose |
+| --- | --- |
+| `interfaces/IEthereumWBTX.sol` | Token interface used by bridge and tests. |
+| `interfaces/IEthereumWBTXBridgeReader.sol` | Minimal bridge read surface consumed by verifiers. |
+| `interfaces/IEthereumWBTXProofVerifier.sol` | Verifier boundary for source proof modes. |
+| `interfaces/IReserveGate.sol` | Reserve health and freshness boundary. |
+| `interfaces/IWBTXSettlement.sol` | Settlement contract interface. |
+
+## Accounting Model
+
+- WBTX is 18 decimal.
+- BTX source amounts are represented in satoshis.
+- The bridge conversion is `1 satoshi = 10,000,000,000 WBTX base units`.
+- Redeem requests escrow WBTX before a BTX payout proof or refund closes the
+  request.
+- Mint and fulfill paths are replay-protected by source object and proof mode.
+
+## Production Review Notes
+
+Before any mainnet deployment, reviewers should verify:
+
+- the bridge is the only WBTX minter/burner;
+- admin and rotation controls are contract-governed;
+- reserve gate configuration is fresh and codehash-bound in the manifest;
+- verifier trust classes match the enabled proof modes;
+- mint caps, guardian queue, redeem dust floor, and refund window are set;
+- no dev signer, local Anvil key, or simulator artifact is used.

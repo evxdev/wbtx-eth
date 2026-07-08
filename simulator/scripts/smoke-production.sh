@@ -79,6 +79,10 @@ submit_checkpoint() {
 
 cd "$ROOT"
 mkdir -p "$WORK_DIR"
+# This smoke creates fresh height-1 fixtures on every run. Reusing an old
+# producer cursor would make the file feed skip the new object at the same
+# synthetic height, so clear only this script's generated cursors.
+rm -f "$WORK_DIR/deposit-cursor.json" "$WORK_DIR/payout-cursor.json"
 
 "$SIM_DIR/bin/eth-wbtx-sim" up
 FOUNDRY_CONFIG=foundry.toml forge test --root . --offline

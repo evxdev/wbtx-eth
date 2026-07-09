@@ -1,0 +1,9 @@
+{
+  "status": "planning-only",
+  "productionWired": false,
+  "chainId": "eip155-46630",
+  "asset": "rhWBTX",
+  "unit": "18-decimal rhWBTX wei; 1 BTX satoshi = 1e10 rhWBTX wei",
+  "addresses": {},
+  "notes": "Example only. No Robinhood Chain testnet deployment is declared by this file."
+}

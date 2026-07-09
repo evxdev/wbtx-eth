@@ -1,0 +1,39 @@
+{
+  "$schema": "./canonical-manifest.schema.json",
+  "_comment": "EXAMPLE ONLY. No Robinhood Chain mainnet RobinhoodWBTX deployment is declared by this file. productionWired is false and doNotIntegrate is true, so tools/tokenlist/gen-tokenlist.sh will refuse to generate a token list from it. This file exists to (a) validate against canonical-manifest.schema.json and (b) give tools/ops and tools/monitor a realistic-shaped fixture.",
+  "chainId": 1,
+  "token": "0x111111111111111111111111111111111111aaaa",
+  "bridge": "0x111111111111111111111111111111111111bbbb",
+  "verifiers": {
+    "committee": "0x111111111111111111111111111111111111cccc",
+    "evxLc": "0x111111111111111111111111111111111111dddd"
+  },
+  "reserveGate": "0x111111111111111111111111111111111111eeee",
+  "outpointRegistry": "0x111111111111111111111111111111111111ffff",
+  "lightClient": "0x111111111111111111111111111111111111a0a0",
+  "deploymentBlock": 21000000,
+  "contractsCodehash": {
+    "RobinhoodWBTX": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "RobinhoodWBTXBridge": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "BTXOutpointRegistry": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "QuorumReserveGate": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "RobinhoodWBTXCommitteeVerifier": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "RobinhoodWBTXEVXVerifier": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "EVXValidatorLightClient": "0x0101010101010101010101010101010101010101010101010101010101010101"
+  },
+  "admin": "0x222222222222222222222222222222222222aaaa",
+  "adminDelay": 172800,
+  "capPolicy": {
+    "maxSupply": 21000000000000000000000000,
+    "windowMintCapSat": 100000000,
+    "windowDuration": 86400,
+    "optimisticThresholdSat": 10000000,
+    "guardianDelay": 3600,
+    "refundTimeout": 604800,
+    "rotationDelay": 172800
+  },
+  "reserveKind": "quorum",
+  "productionWired": false,
+  "doNotIntegrate": true,
+  "tokenListReady": false
+}

@@ -1,0 +1,31 @@
+# Standalone Foundry profile for the public Robinhood Chain rhWBTX audit bundle.
+#
+# Invoke from the wbtx-eth repo root:
+#
+#   FOUNDRY_CONFIG=robinhood/foundry.toml forge build --root . --skip script
+#
+[profile.default]
+src = "robinhood/contracts"
+test = "robinhood/test"
+script = "robinhood/script"
+out = "out/robinhood"
+libs = []
+solc_version = "0.8.24"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+via_ir = true
+ffi = false
+threads = 4
+fs_permissions = [
+    { access = "read-write", path = "./robinhood/manifests" },
+]
+remappings = [
+    "@openzeppelin/=third_party/openzeppelin/",
+    "forge-std/=third_party/forge-std/src/",
+]
+
+[fmt]
+line_length = 120
+tab_width = 4
+bracket_spacing = true

@@ -1,0 +1,37 @@
+{
+  "chainId": 46630,
+  "token": "0xb6EA74CdaCdaB15c55dc45D2e77cC15435862Ee7",
+  "bridge": "0x0C18b12ec90e7d863BE1340fFc09b9A8e4a9cCBF",
+  "verifiers": {
+    "committee": "0x11b823471d5400cB3Ae2Fa1d4c5c31ff00ae8672",
+    "evxLc": "0xE524423c17E0D8A65d09d8E2728A397567A97ea2"
+  },
+  "reserveGate": "0xc4ECc1FDD4affEe5C22098d94835CC15355dE565",
+  "outpointRegistry": "0x675839d80F3f4811409547193F2bb80088Df7092",
+  "lightClient": "0x29e137A3745031cD1d9025844f4b41dabbbe49Fb",
+  "deploymentBlock": 88877150,
+  "contractsCodehash": {
+    "BTXOutpointRegistry": "0x799706f5b82eb338485ad328f7d60c40d01f24cf26f0c09a244e02a99eef9c6d",
+    "EVXValidatorLightClient": "0xab0e97a8a060834802ae7af079aee202eec1c2c5b80a974cf454a703967b4bfa",
+    "ReserveGate": "0xe7aa1a730c2a9ac0ab6f8f6116e31064c75298b0f6dadd0887e12bd03f4b4b66",
+    "RobinhoodWBTX": "0x4c03d51e66dc656e9b55be96790199b6590a474f98e54ccd3a57c9c1c57ec00d",
+    "RobinhoodWBTXBridge": "0x7a8d0a837e2bfbe1710df8c2b9cf8bffa75dfc1ece045b2853b79272520aeecf",
+    "RobinhoodWBTXCommitteeVerifier": "0xe4675cd1ca77c52365ef0a7324e4052470baa9ff9c06e5f095cbb8e5d386a4eb",
+    "RobinhoodWBTXEVXVerifier": "0x0be6329987a3ceb96125f3769f493d3f511995e49c58ca21a47e09fde2943916"
+  },
+  "admin": "0x0826d018bEec2F860fCBA132bD991E026313DC5a",
+  "adminDelay": 0,
+  "capPolicy": {
+    "maxSupply": 21000000000000000000000000,
+    "windowMintCapSat": 100000000,
+    "windowDuration": 86400,
+    "optimisticThresholdSat": 10000000,
+    "guardianDelay": 3600,
+    "refundTimeout": 604800,
+    "rotationDelay": 0
+  },
+  "reserveKind": "manual",
+  "productionWired": false,
+  "doNotIntegrate": true,
+  "tokenListReady": false
+}

@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evx.internal/schemas/rh-wbtx/canonical-manifest.schema.json",
+  "title": "EVX Robinhood Chain WBTX Canonical Deployment Manifest",
+  "description": "Single source-of-truth record for one RobinhoodWBTX deployment on Robinhood Chain or its testnet. Produced by DeployRobinhoodWBTX.s.sol / ConfigureRobinhoodWBTX.s.sol (see RH-WBTX-R9); consumed read-only by tools/tokenlist, tools/monitor and tools/ops. This schema is additive documentation/tooling only — it does not alter any contract or deploy script.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "chainId",
+    "token",
+    "bridge",
+    "verifiers",
+    "reserveGate",
+    "outpointRegistry",
+    "deploymentBlock",
+    "contractsCodehash",
+    "admin",
+    "adminDelay",
+    "capPolicy",
+    "reserveKind",
+    "productionWired",
+    "doNotIntegrate",
+    "tokenListReady"
+  ],
+  "properties": {
+    "chainId": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "EIP-155 chain id of the Robinhood network this manifest targets (4663 = mainnet, 46630 = testnet)."
+    },
+    "token": {
+      "$ref": "#/$defs/address",
+      "description": "RobinhoodWBTX (ERC-20) address."
+    },
+    "bridge": {
+      "$ref": "#/$defs/address",
+      "description": "RobinhoodWBTXBridge address."
+    },
+    "verifiers": {
+      "type": "object",
+      "description": "Proof-mode verifier addresses keyed by proof-mode name. At least one of committee/evxLc MUST be non-null; a fully decentralized deployment should have evxLc set.",
+      "additionalProperties": {
+        "$ref": "#/$defs/nullableAddress"
+      },
+      "properties": {
+        "committee": {
+          "$ref": "#/$defs/nullableAddress",
+          "description": "RobinhoodWBTXCommitteeVerifier address, or null if the COMMITTEE_V1 lane is disabled."
+        },
+        "evxLc": {
+          "$ref": "#/$defs/nullableAddress",
+          "description": "RobinhoodWBTXEVXVerifier address, or null if the EVX_LC_V1 lane is disabled."
+        }
+      }
+    },
+    "reserveGate": {
+      "$ref": "#/$defs/address",
+      "description": "Active IReserveGate implementation (ManualReserveGate or QuorumReserveGate); see reserveKind."
+    },
+    "outpointRegistry": {
+      "$ref": "#/$defs/address",
+      "description": "BTXOutpointRegistry address."
+    },
+    "lightClient": {
+      "$ref": "#/$defs/nullableAddress",
+      "description": "EVXValidatorLightClient address backing verifiers.evxLc, or null if the EVX_LC_V1 lane is disabled."
+    },
+    "deploymentBlock": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "block.number at which the deployment transaction(s) were mined."
+    },
+    "contractsCodehash": {
+      "type": "object",
+      "description": "Map of contract name -> extcodehash (address.codehash) observed at deployment time. Used as a bytecode fingerprint by readiness checks (ValidateRobinhoodWBTXReadiness.s.sol) and by tools/ops guards.",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/bytes32"
+      }
+    },
+    "admin": {
+      "$ref": "#/$defs/address",
+      "description": "DEFAULT_ADMIN_ROLE holder for token/bridge/registry/reserve. Production requires this to be a contract (timelock/multisig), never an EOA."
+    },
+    "adminDelay": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "AccessControlDefaultAdminRules admin transfer delay, in seconds."
+    },
+    "capPolicy": {
+      "type": "object",
+      "description": "Supply/window/timing caps enforced by the token and bridge.",
+      "additionalProperties": false,
+      "properties": {
+        "maxSupply": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "RobinhoodWBTX.maxSupply(), in wBTX wei (18 decimals)."
+        },
+        "windowMintCapSat": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "RobinhoodWBTXBridge.windowMintCapSat(), in BTX satoshis."
+        },
+        "windowDuration": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "RobinhoodWBTXBridge.windowDuration(), in seconds."
+        },
+        "optimisticThresholdSat": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "RobinhoodWBTXBridge.optimisticThresholdSat(), in BTX satoshis."
+        },
+        "guardianDelay": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "RobinhoodWBTXBridge.guardianDelay(), in seconds."
+        },
+        "refundTimeout": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Redeem refund timeout, in seconds."
+        },
+        "rotationDelay": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "RobinhoodWBTXBridge.rotationDelay(), in seconds."
+        }
+      }
+    },
+    "reserveKind": {
+      "type": "string",
+      "enum": ["manual", "quorum"],
+      "description": "Class of the deployed reserveGate: \"manual\" (ManualReserveGate, single reporter) or \"quorum\" (QuorumReserveGate, M-of-N)."
+    },
+    "productionWired": {
+      "type": "boolean",
+      "description": "True only when mode==production AND the full post-deploy role/limit/verifier wiring executed on-chain (see DeployRobinhoodWBTX.s.sol / ConfigureRobinhoodWBTX.s.sol). Gates tools/tokenlist generation."
+    },
+    "doNotIntegrate": {
+      "type": "boolean",
+      "description": "Hand-set circuit breaker: true means integrators MUST NOT treat this manifest as a live/canonical deployment (e.g. examples, rehearsals, deployments pending further review) regardless of productionWired."
+    },
+    "tokenListReady": {
+      "type": "boolean",
+      "description": "Operator attestation that this deployment has cleared post-deploy review (monitoring wired, runbooks rehearsed) and is intended for token-list distribution. tools/tokenlist/gen-tokenlist.sh requires this to be true alongside productionWired=true and doNotIntegrate=false."
+    },
+    "settlement": {
+      "type": "object",
+      "description": "ADDITIVE/OPTIONAL: the WBTXSettlement companion deployment (see docs/specs/wbtx-robinhood-lite-settlement/ARCHITECTURE.md, DeployWBTXSettlement.s.sol), if one exists for this chain/token/bridge. Omitted entirely for manifests predating WBTXSettlement or for chains where no settlement companion has been deployed; consumers MUST treat a missing `settlement` key the same as an absent deployment, not an error.",
+      "additionalProperties": false,
+      "required": ["contract", "allowedCounterAssets"],
+      "properties": {
+        "contract": {
+          "$ref": "#/$defs/address",
+          "description": "WBTXSettlement address."
+        },
+        "allowedCounterAssets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/address" },
+          "description": "ERC20 counter-asset addresses allowlisted on WBTXSettlement via allowCounterAsset. ETH (address(0)) is always implicitly allowed by the contract and is never listed here."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "address": {
+      "type": "string",
+      "pattern": "^0x[0-9a-fA-F]{40}$"
+    },
+    "nullableAddress": {
+      "oneOf": [
+        { "$ref": "#/$defs/address" },
+        { "type": "null" }
+      ]
+    },
+    "bytes32": {
+      "type": "string",
+      "pattern": "^0x[0-9a-fA-F]{64}$"
+    }
+  }
+}
